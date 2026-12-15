@@ -3,18 +3,6 @@ import { getNeighborhoodsFromRoute } from "@/app/server/RouteNeighbor";
 import { fetchPagesContent } from "../Serper/route";
 import { GeminiResponse } from "@/app/lib/GeminiResponse";
 import type { RouteAnalyticsPayload } from "@/app/types/route";
-import { Redis } from "@upstash/redis";
-
-const redis = new Redis({
-  url: process.env.UPSTASH_REDIS_REST_URL!,
-  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
-});
-
-interface Cache {
-  neighborhood: string[];
-  simpleCoordinates: number[][];
-  GeminiResponse: {};
-}
 
 // avoid news coming from these social network
 function isScrapable(url: string): boolean {
@@ -56,19 +44,6 @@ export async function POST(req: NextRequest) {
     process.env.NEXT_PUBLIC_MAP_TOKEN!,
   );
 
-  // Check if the full route result is already cached
-  // If yes, skip the entire pipeline and return immediately
-  const cacheKey = `route:${[...neighborhoods].sort().join("-")}`;
-  const cachedRoute = (await redis.get(cacheKey)) as Cache | null;
-
-  if (cachedRoute) {
-    return NextResponse.json({
-      GeminiResponded: cachedRoute.GeminiResponse,
-      error: null,
-    });
-  } else if (!cachedRoute) {
-  }
-
   const braveKey = process.env.BRAVE_API_KEY;
   if (!braveKey) {
     return NextResponse.json(
@@ -85,33 +60,9 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    //Get all neighborhoods already cached in Redis (single call)
-    // This avoids calling Redis once per neighborhood inside the loop
-
-    const cachedKeys = await redis.keys("bairro:*");
-    const cachedNeighborhoodNames = cachedKeys.map((k) =>
-      k.replace("bairro:", ""),
-    );
-    // Separate neighborhoods into cached and missing
-    const missing = neighborhoods.filter(
-      (n) => !cachedNeighborhoodNames.includes(n),
-    );
-    const alreadyCached = neighborhoods.filter((n) =>
-      cachedNeighborhoodNames.includes(n),
-    );
-
-    //Fetch results from cache for already cached neighborhoods
-    const cachedResults = await Promise.all(
-      alreadyCached.map(async (neighborhood) => {
-        const bairroKey = `bairro:${neighborhood}`;
-        const cached = (await redis.get(bairroKey)) as any[];
-        return cached ?? [];
-      }),
-    );
-
-    //Search Brave only for missing neighborhoods
+    // Search Brave for every neighborhood in the route
     const braveResults = await Promise.all(
-      missing.map(async (neighborhood: string) => {
+      neighborhoods.map(async (neighborhood: string) => {
         const url = new URL("https://api.search.brave.com/res/v1/news/search");
         url.searchParams.append(
           "q",
@@ -129,22 +80,16 @@ export async function POST(req: NextRequest) {
         const data = await res.json();
 
         const results = data.results ?? [];
-        const filtered = results
+        return results
           .filter((e: any) => isScrapable(e.url))
           .slice(0, 2)
           .map((e: any) => ({ ...e, neighborhood }));
-
-        // Save this neighborhood result in cache for future routes
-        const bairroKey = `bairro:${neighborhood}`;
-        await redis.setex(bairroKey, 86400, JSON.stringify(filtered));
-
-        return filtered;
       }),
     );
 
-    //Merge cached results + new Brave results
-    const allLinks = [...cachedResults.flat(), ...braveResults.flat()];
-    //Scrape content with Jina in parallel
+    const allLinks = braveResults.flat();
+
+    // Scrape content with Jina in parallel
     const news = await Promise.all(
       allLinks.map(async (e: any) => {
         const fullContent = await fetchPagesContentWithTimeout(e.url, 1500);
@@ -158,7 +103,7 @@ export async function POST(req: NextRequest) {
       }),
     );
 
-    //Send to Gemini for risk analysis
+    // Send to Gemini for risk analysis
     const payload: RouteAnalyticsPayload = {
       neighborhoodNames: neighborhoods,
       neighborhoodCoordinates: simplified,
@@ -167,16 +112,6 @@ export async function POST(req: NextRequest) {
     };
 
     const GeminiResponded = await GeminiResponse(payload);
-
-    //Save the full route result in cache
-    // Next time this exact route is searched, the entire pipeline is skipped
-    const newGeminiResponse: Cache = {
-      simpleCoordinates: simplified,
-      neighborhood: neighborhoods,
-      GeminiResponse: GeminiResponded,
-    };
-
-    await redis.setex(cacheKey, 86400, JSON.stringify(newGeminiResponse));
 
     return NextResponse.json({ GeminiResponded, error: null });
   } catch (error: any) {

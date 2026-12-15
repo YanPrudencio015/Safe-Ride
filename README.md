@@ -149,8 +149,6 @@ FOGO_CRUZADO_EMAIL=seu_email_aqui
 FOGO_CRUZADO_PASSWORD=sua_senha_aqui
 GEMINI_API_KEY=sua_api_aqui
 SERPER_API=sua_api_aqui
-UPSTASH_REDIS_REST_URL=url_aqui
-UPSTASH_REDIS_REST_TOKEN=seu_token_aqui
 ```
 
 > ⚠️ As credenciais do Fogo Cruzado são usadas **apenas no servidor** (Server Components). Nunca exponha essas variáveis com o prefixo `NEXT_PUBLIC_`.

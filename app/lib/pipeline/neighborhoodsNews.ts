@@ -19,6 +19,8 @@ export default async function DangerousZone({
     }),
   });
 
+  console.log("Verificando resposta notícias: ", res)
+
   if (!res.ok) {
     const text = await res.text();
     console.error("route-analysis falhou:", res.status, text);

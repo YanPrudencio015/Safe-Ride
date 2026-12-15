@@ -19,6 +19,7 @@ import { SearchBox } from "@mapbox/search-js-react";
 import renderOccurrencesCircles from "../lib/mapbox/OccurrencesCicles";
 import { UseRiskZones, Incident } from "../hook/useRiskZones";
 import DangerousZone from "../lib/pipeline/neighborhoodsNews";
+
 import { useMapRiskZones } from "../hook/dangerousNeighborhoods/useMapRiskZones";
 const token = process.env.NEXT_PUBLIC_MAP_TOKEN;
 
