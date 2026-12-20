@@ -43,9 +43,9 @@ useEffect(()=>{
 
 
     return(
-        <div className={`w-90 h-[7.5vh] border-0 bg-[#000] z-50 fixed bottom-2 rounded-[.5em]
+        <div className={`w-90 md:w-[70vw] h-[7.5vh] md:h-[6vh] border-0 bg-[#000] z-50 fixed bottom-2 rounded-[.5em]
             flex flex-row gap-4 items-center px-5 justify-center p-1 ${chathura.className} 
-            `}>
+            lg:hidden`}>
 
                 {buttons.map((btn,index)=>(
                 <button key={index} onClick={()=>setToggleBtn(index)}
@@ -53,11 +53,11 @@ useEffect(()=>{
                     relative before:absolute before:bg-[#2373F4] rounded-[50em] 
                     before:z-[-1]  before:rounded-[50em] border-0  text-[.9em]
                     ${toggleBtn === index? 
-                        "w-[35vw] flex-row gap-1.5 before:w-[500em] before:h-[5em] text-[#fff] scale-100 before:transition-all before:duration-700": 
+                        "w-[35vw] md:w-[25vw] flex-row gap-1.5 before:w-[500em] before:h-[5em] text-[#fff] scale-100 before:transition-all before:duration-700": 
                         "w-[13vw] before:w-0 before:h-0 text-[#2373F4] scale-80"
                  }`}>
-                    <FontAwesomeIcon icon={btn.icon} className="text-[1em]" />
-                    <p className={` text-[2em] ${toggleBtn === index? "inline ":"hidden"}`}>{btn.title}</p>
+                    <FontAwesomeIcon icon={btn.icon} className="text-[1em] md:text-[1.5em]" />
+                    <p className={`text-[2em] md:text-[2.5em] ${toggleBtn === index? "inline ":"hidden"}`}>{btn.title}</p>
                 </button>
                 ))}
         </div>

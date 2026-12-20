@@ -197,9 +197,10 @@ useEffect(()=>{
   </h1>
 </div>
         <SwiperCarServices setServiceCar={setServiceCar} />
-        <button className={`${michroma.className} relative w-90 h-[2em] rounded-[3em] flex justify-center 
-          items-center  bg-[#2373F4] border border-white scale-100 active:scale-95 active:border-0 
-          focus:scale-100 focus:scale-90`}  
+        <button className={`${michroma.className} relative w-90 h-[2em] md:h-[4em]  
+          rounded-[3em] flex justify-center items-center  bg-[#2373F4] border border-white 
+          scale-100 active:scale-95 active:border-0 focus:scale-100  md:text-[1.2em]
+          `}  
           onClick={()=>{setHidInitial(true)}}> Mark on map</button>
 
           {/* <NavigatioBar/> */}

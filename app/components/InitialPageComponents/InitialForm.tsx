@@ -105,7 +105,7 @@ export default function InitialForm({setCoordinates, setFormBGToggle}:InitialFor
 };
 
     return(
-        <div className={`z-50 flex 
+        <div className={`z-50 flex
         justify-center items-center ${backgroundTougle? 
           "bg-[rgba(0,0,0,.8)] w-full h-screen fixed overflow-auto": 
           "bg-transparent relative w-full"}

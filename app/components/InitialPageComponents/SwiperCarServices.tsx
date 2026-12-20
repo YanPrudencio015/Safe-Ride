@@ -73,9 +73,9 @@ export default function SwiperCarServices({setServiceCar}:SwiperCarServicesProps
     typeof window!== "undefined"? window.innerWidth:1200);
 
   function CardCountSlide(){
-    if(windowWidth >= 640) return 4.5
-    if(windowWidth >= 768 ) return 5
-    if(windowWidth >= 1024 ) return 7
+    if(windowWidth <= 640) return 2.5
+    if(windowWidth >= 641 && windowWidth <= 899) return 5
+    if(windowWidth >= 900 ) return 4
       return 2.5
   }
 
@@ -103,7 +103,7 @@ export default function SwiperCarServices({setServiceCar}:SwiperCarServicesProps
 
 
     return(
-        <div className="w-95 sm:w-full lg:w-[50%] h-[15em] md:h-[18em]  items-center z-10 
+        <div className="w-95 sm:w-full lg:w-[50%] h-[15em] md:h-[25em]  items-center z-10 
          rounded-[.5em]  overflow-hidden">
       <Swiper
         slidesPerView= {CardCountSlide()}
@@ -129,7 +129,7 @@ export default function SwiperCarServices({setServiceCar}:SwiperCarServicesProps
                   <h1 className={`text-[2.5vh] h-10 ${michroma.className} flex items-center 
                   justify-center`}>{car.service}</h1>
                   <p className={`w-full flex justify-center text-center items-center ${roboto.className}
-                  text-[2vh] md:text-[1.5vh] h-[5em] relative before:w-[50%] before:h-[1px]
+                  text-[2vh] md:text-[1.8vh] h-[5em] relative before:w-[50%] before:h-[1px]
                   before:bg-white before:absolute before:left-[50%] before:translate-x-[-50%] 
                   before:top-0 after:w-[50%] after:h-[1px]
                   after:bg-white after:absolute after:left-[50%] after:translate-x-[-50%] 

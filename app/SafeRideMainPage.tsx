@@ -25,6 +25,20 @@ export default function SafeRideApp() {
 
   GetAPIToken();
 
+
+  const [currentScreen, setCurrentScreen] = useState<number>(0);
+
+  useEffect(()=>{
+
+    const screentoggle= ()=> setCurrentScreen(window.innerWidth)
+      screentoggle();
+      window.addEventListener("resize", screentoggle);
+
+      return ()=> window.removeEventListener("resize", screentoggle);
+      
+    },[])
+    
+
   return (
     <div
       className="relative flex justify-between flex-col lg:flex-row items-center lg:items-start h-full
@@ -46,6 +60,8 @@ export default function SafeRideApp() {
       />
 
       <NavigatioBar/>
+
+      {/* create a form to another design for web */}
     </div>
   );
 }
